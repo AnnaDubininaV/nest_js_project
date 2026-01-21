@@ -1,98 +1,206 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Project Architecture Overview
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+## 1. Introduction
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+This project is a backend application built with **NestJS**, following modern best practices for **scalability**, **maintainability**, and **clear separation of concerns**. The architecture is modular, configuration-driven, and designed to grow as business requirements evolve.
 
-## Description
+The goal of this document is to explain:
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+* The overall architectural approach
+* How the project is structured
+* Why specific architectural decisions were made
 
-## Project setup
 
-```bash
-$ npm install
+## 2. High-Level Architecture
+
+The application follows a **layered, modular architecture** based on NestJS core principles:
+
+* **Modules** - logical boundaries for features
+* **Controllers** - HTTP layer (request/response handling)
+* **Services** - business logic
+* **Configuration layer** - environment-based configuration management
+
+At a high level:
+
+```
+Client (HTTP)
+   ↓
+Controllers
+   ↓
+Services
+   ↓
+Domain / Infrastructure (future layers)
 ```
 
-## Compile and run the project
+Each feature is isolated inside its own module, which allows independent development, testing, and future replacement.
 
+
+## 3. Project Structure
+
+A simplified view of the project structure:
+
+```
+src/
+├── app.module.ts
+├── app.controller.ts
+├── app.service.ts
+├── main.ts
+├── config/
+│   ├── app.config.ts
+│   └── index.ts
+├── users/
+│   ├── dto
+│   ├── entities
+│   ├── users.module.ts
+│   ├── users.controller.ts
+│   └── users.service.ts
+└── common/
+    └── (shared utilities, future use)
+```
+
+### Key directories
+
+* **`src/`** – application source code
+* **`users/`** – feature module example
+* **`config/`** – centralized environment configuration
+* **`common/`** – shared logic (guards, pipes, interceptors, utils)
+
+
+## 4. Modular Design
+
+### AppModule
+
+`AppModule` is the **root module** of the application. Its responsibilities are:
+
+* Importing feature modules (e.g. `UsersModule`)
+* Initializing global configuration
+* Defining application-wide providers
+
+The root module remains intentionally lightweight to avoid tight coupling between features.
+
+### UsersModule
+
+`UsersModule` is a **self-contained feature module** that demonstrates the standard structure used across the project:
+
+* `UsersController` - handles HTTP routes related to users
+* `UsersService` - contains business logic
+* `UsersModule` - wires controllers and services together
+
+This pattern ensures:
+
+* Clear ownership of functionality
+* Easy testing and refactoring
+* Predictable structure for new modules
+
+
+## 5. Configuration & Environment Management
+
+### Environment Variables
+
+The project uses **environment variables** to manage configuration across different environments (local, development, future prod).
+
+Examples of environment-specific values:
+
+* Application port
+* Database credentials
+* External service URLs
+
+### Configuration Module
+
+Configuration is centralized in the `config/` directory and loaded using NestJS `ConfigModule`.
+
+Key principles:
+
+* **Single source of truth** for configuration
+* **Typed and validated** environment variables (in the future)
+* **Environment-agnostic code** (no hardcoded values)
+
+### Environment Separation
+
+Different `.env` files can be used:
+
+* `.env.local`
+* `.env.development`
+* `.env.production` (in the future)
+
+This allows safe and predictable behavior across environments without code changes.
+
+
+## 6. Scalability Considerations
+
+The architecture is designed with future growth in mind:
+
+* New features are added as independent modules
+* Shared logic goes into `common/`
+* Infrastructure layers (database, messaging, caching) can be added without restructuring existing code
+* Easy transition to more advanced patterns (CQRS, Hexagonal Architecture) if needed
+
+
+## 7. Why This Structure?
+
+This structure was chosen because it:
+
+* Aligns with **NestJS best practices**
+* Encourages **clean separation of concerns**
+* Reduces coupling between features
+* Improves readability and onboarding for new developers
+* Supports long-term maintainability
+
+The project intentionally avoids premature complexity while keeping a solid foundation for future expansion.
+
+## 8. How to Run the Project
+
+### Project setup
+```bash
+npm install
+```
+
+### Compile and run the project
 ```bash
 # development
-$ npm run start
+npm run start
 
 # watch mode
-$ npm run start:dev
+npm run start:dev
 
 # production mode
-$ npm run start:prod
+npm run start:prod
 ```
 
-## Run tests
-
+### Run tests
 ```bash
 # unit tests
-$ npm run test
+npm run test
 
 # e2e tests
-$ npm run test:e2e
+npm run test:e2e
 
 # test coverage
-$ npm run test:cov
+npm run test:cov
 ```
 
-## Deployment
+## 9. Future Roadmap
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+The current architecture is intentionally minimal but designed to evolve. Planned and potential improvements include:
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+**Database integration** (PostgreSQL / MongoDB via TypeORM or Prisma)
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+**Authentication & Authorization** (JWT, OAuth2, role-based access control)
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+**API documentation** using Swagger (OpenAPI)
 
-## Resources
+**Logging & monitoring** (Winston / Pino, Prometheus, Grafana)
 
-Check out a few resources that may come in handy when working with NestJS:
+**Caching** layer (Redis)
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+**Message-based communication** (RabbitMQ / Kafka) for async workflows
 
-## Support
+These additions can be introduced incrementally without breaking existing modules.
+s
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## 10. Summary
 
-## Stay in touch
+This NestJS project uses a **modular, configuration-driven architecture** that is simple, scalable, and production-ready. Each architectural decision prioritizes clarity, testability, and long-term maintainability.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+The current structure serves as a strong baseline that can evolve alongside product and technical requirements.
 
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
